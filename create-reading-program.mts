@@ -1,6 +1,4 @@
-import { isBefore, daysBetween } from 'date-fns';
-
-console.log({isBefore, daysBetween});
+import { isBefore, differenceInDays, addDays, startOfDay, lightFormat } from 'date-fns';
 
 export interface Verse {
   verse: number;
@@ -45,7 +43,7 @@ export function createReadingProgram(params: ReadingProgramParams) {
     throw new Error('params.works is required');
   }
   const works = params.works;
-  if (!params.startDate) {
+  if (!params.startDate || isBefore(params.startDate, new Date())) {
     params.startDate = new Date();
   }
   if (!params.endDate && !params.wordsPerDay) {
@@ -89,7 +87,18 @@ export function createReadingProgram(params: ReadingProgramParams) {
   }
   
   console.log('Words remaining:', remainingWords);
-
+  if (params.endDate) {
+    const remainingDays = differenceInDays(params.endDate, params.startDate);
+    console.log('Days remaining until end date:', remainingDays);
+    const wordsPerDay = Math.ceil(remainingWords / remainingDays);
+    console.log(`If you read ${wordsPerDay} words per day.\n`);
+  }
+  if (params.wordsPerDay) {
+    const remainingDays = Math.ceil(remainingWords / params.wordsPerDay);
+    console.log('Days left until all words read:', remainingDays);
+    const endDay = startOfDay(addDays(new Date(), remainingDays));
+    console.log('Finishing on:', lightFormat(endDay, 'M/d/y'));
+  }
   // figure out how many words per day if end date is set
   // figure out when done if words per day is set
   // if both are set, return both plans?
